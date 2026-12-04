@@ -121,7 +121,128 @@ async function loadProducts() {
     list.append(row);
   }
 }
+// =====================================
+// ESTADÍSTICAS DE PRODUCTOS
+// =====================================
 
+async function loadAnalytics() {
+  const table = $("analyticsTable");
+  const notice = $("analyticsMessage");
+
+  table.replaceChildren();
+  notice.classList.add("hidden");
+
+  const { data: events, error } = await supabase
+    .from("product_analytics")
+    .select("product_id, event_type");
+
+  if (error) {
+    notice.textContent =
+      "Error al cargar estadísticas: " + error.message;
+    notice.classList.remove("hidden");
+    notice.classList.add("error");
+    table.textContent = "No se pudieron cargar los datos.";
+    console.error("TodoPM analytics:", error);
+    return;
+  }
+
+  const { data: products, error: productsError } = await supabase
+    .from("products")
+    .select("id, name");
+
+  if (productsError) {
+    notice.textContent =
+      "Error al consultar productos: " + productsError.message;
+    notice.classList.remove("hidden");
+    notice.classList.add("error");
+    return;
+  }
+
+  const productMap = new Map(
+    (products || []).map(p => [p.id, p.name])
+  );
+
+  const stats = new Map();
+
+  let totalViews = 0;
+  let totalInterests = 0;
+
+  for (const event of events || []) {
+    if (!stats.has(event.product_id)) {
+      stats.set(event.product_id, {
+        views: 0,
+        interests: 0
+      });
+    }
+
+    const item = stats.get(event.product_id);
+
+    if (event.event_type === "view") {
+      item.views++;
+      totalViews++;
+    }
+
+    if (event.event_type === "interest_click") {
+      item.interests++;
+      totalInterests++;
+    }
+  }
+
+  const conversion = totalViews > 0
+    ? (totalInterests / totalViews) * 100
+    : 0;
+
+  $("totalViews").textContent =
+    totalViews.toLocaleString("es-CL");
+
+  $("totalInterests").textContent =
+    totalInterests.toLocaleString("es-CL");
+
+  $("conversionRate").textContent =
+    conversion.toFixed(1) + "%";
+
+  $("analyzedProducts").textContent =
+    stats.size.toLocaleString("es-CL");
+
+  const ranking = [...stats.entries()]
+    .sort((a, b) => b[1].views - a[1].views);
+
+  if (!ranking.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 3;
+    cell.className = "muted";
+    cell.style.padding = "15px";
+    cell.textContent = "Todavía no hay estadísticas.";
+
+    row.append(cell);
+    table.append(row);
+    return;
+  }
+
+  for (const [productId, values] of ranking) {
+    const row = document.createElement("tr");
+    row.style.borderBottom = "1px solid #e7ece8";
+
+    const name = document.createElement("td");
+    name.style.padding = "13px 6px";
+    name.textContent =
+      productMap.get(productId) || "Producto eliminado";
+
+    const views = document.createElement("td");
+    views.style.padding = "13px 6px";
+    views.textContent = values.views.toLocaleString("es-CL");
+
+    const interests = document.createElement("td");
+    interests.style.padding = "13px 6px";
+    interests.textContent =
+      values.interests.toLocaleString("es-CL");
+
+    row.append(name, views, interests);
+    table.append(row);
+  }
+}
 async function uploadImages(files) {
   const urls = [];
   for (const file of files) {
