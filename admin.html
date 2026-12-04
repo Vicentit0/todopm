@@ -55,7 +55,59 @@
         <div class="stat"><span class="muted">Publicados</span><b id="publishedProducts">0</b></div>
       </div>
     </div>
+    <!-- ESTADÍSTICAS -->
+    <section class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h2>Estadísticas de productos</h2>
+          <p class="muted">Actividad real registrada en TodoPM.</p>
+        </div>
+        <button id="refreshAnalyticsBtn" class="secondary" type="button">
+          Actualizar estadísticas
+        </button>
+      </div>
 
+      <div id="analyticsMessage" class="notice hidden"></div>
+
+      <div class="stats">
+        <div class="stat">
+          <span class="muted">Visitas totales</span>
+          <b id="totalViews">0</b>
+        </div>
+        <div class="stat">
+          <span class="muted">Personas interesadas</span>
+          <b id="totalInterests">0</b>
+        </div>
+        <div class="stat">
+          <span class="muted">Conversión</span>
+          <b id="conversionRate">0%</b>
+        </div>
+        <div class="stat">
+          <span class="muted">Productos analizados</span>
+          <b id="analyzedProducts">0</b>
+        </div>
+      </div>
+
+      <h2 style="margin-top:25px">Rendimiento por producto</h2>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;text-align:left">
+          <thead>
+            <tr style="border-bottom:1px solid #e0e8e1">
+              <th style="padding:12px 6px">Producto</th>
+              <th style="padding:12px 6px">Visitas</th>
+              <th style="padding:12px 6px">Interesados</th>
+            </tr>
+          </thead>
+          <tbody id="analyticsTable">
+            <tr>
+              <td colspan="3" class="muted" style="padding:15px">
+                Cargando estadísticas...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
     <section class="card">
       <h2 id="formTitle">Agregar producto</h2>
       <form id="productForm">
