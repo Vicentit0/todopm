@@ -45,6 +45,7 @@ async function showSession(session) {
     app.style.display = "block";
     logoutBtn.classList.remove("hidden");
     await loadProducts();
+await loadAnalytics();
   } catch (err) {
     message(loginMessage, "No se pudo verificar el administrador: " + err.message, true);
   }
