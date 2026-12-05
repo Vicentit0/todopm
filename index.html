@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TodoPM: descubre productos innovadores y novedades en Chile.">
+  <title>TodoPM | Descubre lo que necesitas</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,sans-serif;background:#f5f7f5;color:#17251f}
+    header{background:#14251f;color:#fff;padding:22px 7%}
+    .logo{font-size:30px;font-weight:800}
+    .hero{background:#14251f;color:#fff;padding:58px 7%;text-align:center}
+    .hero h1{font-size:clamp(32px,6vw,52px);margin:0 0 12px}
+    .hero p{color:#c7d7ce}
+    .search{max-width:520px;width:100%;padding:15px;border:0;border-radius:10px;margin-top:20px;font-size:16px}
+    main{max-width:1150px;margin:auto;padding:35px 20px}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .toolbar select{padding:11px;border:1px solid #ccd8ce;border-radius:9px;background:white}
+    .categories{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 32px}
+    .chip{background:#e2eddf;color:#244b35;padding:11px 16px;border:0;border-radius:25px;cursor:pointer}
+    .chip.active{background:#1e7048;color:white}
+    .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+    .card{background:#fff;border:1px solid #e2e9e3;border-radius:15px;overflow:hidden;box-shadow:0 5px 18px #10291a0a;display:flex;flex-direction:column}
+    .photo{height:220px;background:#edf2ed;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .photo img{width:100%;height:100%;object-fit:cover}
+    .no-photo{color:#718076;font-size:14px}
+    .card-body{padding:17px;display:flex;flex-direction:column;gap:9px;flex:1}
+    .category{font-size:12px;color:#39714f;font-weight:700}
+    .card h3{margin:0;font-size:18px}
+    .description{font-size:14px;color:#657269;line-height:1.45;margin:0}
+    .price{font-size:20px;font-weight:800;margin-top:auto;padding-top:5px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .btn{display:inline-flex;justify-content:center;align-items:center;text-decoration:none;border:0;border-radius:9px;padding:11px 13px;font-weight:700;cursor:pointer;font-size:14px}
+    .btn-primary{background:#1e7048;color:white}
+    .btn-secondary{background:#e8f0e9;color:#173d2a}
+    .btn-full{width:100%}
+    .empty{background:white;border-radius:14px;padding:35px;text-align:center;grid-column:1/-1}
+    .error{background:#fff0ef;color:#8d2f28;padding:20px;border-radius:12px}
+    .result-count{color:#64736a;font-size:14px}
+    footer{background:#14251f;color:white;padding:30px;text-align:center;margin-top:50px}
+    /* Ficha de producto */
+    .modal{position:fixed;inset:0;background:rgba(8,20,14,.72);display:none;align-items:center;justify-content:center;padding:20px;z-index:1000}
+    .modal.open{display:flex}
+    .modal-panel{background:white;width:min(900px,100%);max-height:92vh;overflow:auto;border-radius:18px;position:relative}
+    .modal-close{position:sticky;top:10px;float:right;margin:10px 10px 0 0;border:0;border-radius:50%;width:40px;height:40px;background:#edf2ed;font-size:24px;cursor:pointer;z-index:2}
+    .detail-layout{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;padding:28px}
+    .detail-main-image{width:100%;height:390px;object-fit:contain;background:#f3f6f3;border-radius:13px}
+    .detail-thumbs{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+    .detail-thumb{width:66px;height:66px;object-fit:cover;border:2px solid transparent;border-radius:8px;cursor:pointer;background:#f1f4f1}
+    .detail-thumb.active{border-color:#1e7048}
+    .detail-info{padding-top:8px}
+    .detail-category{color:#39714f;font-weight:700;font-size:13px}
+    .detail-info h2{font-size:28px;line-height:1.2;margin:10px 0}
+    .detail-price{font-size:27px;font-weight:800;margin:18px 0}
+    .detail-description{color:#59675e;line-height:1.65;white-space:pre-line}
+    .detail-actions{display:grid;gap:10px;margin-top:24px}
+    .detail-note{font-size:12px;color:#718076;margin-top:16px}
+    body.modal-open{overflow:hidden}
+    @media(max-width:700px){.detail-layout{grid-template-columns:1fr;padding:18px;gap:15px}.detail-main-image{height:280px}.detail-info h2{font-size:23px}.modal{padding:9px}.modal-panel{max-height:95vh}}
+  </style>
+</head>
+<body>
+  <header><div class="logo">TodoPM</div></header>
+
+  <section class="hero">
+    <h1>Descubre lo que necesitas.</h1>
+    <p>Productos innovadores, tecnología, hogar y mucho más.</p>
+    <input id="searchInput" class="search" type="search" placeholder="¿Qué producto estás buscando?" aria-label="Buscar productos">
+  </section>
+
+  <main>
+    <h2>Explora nuestras categorías</h2>
+    <div id="categories" class="categories">
+      <button class="chip active" type="button">Todos</button>
+    </div>
+
+    <div class="toolbar">
+      <h2>Productos destacados</h2>
+      <select id="sortSelect" aria-label="Ordenar productos">
+        <option value="newest">Más recientes</option>
+        <option value="price-asc">Precio: menor a mayor</option>
+        <option value="price-desc">Precio: mayor a menor</option>
+        <option value="name">Nombre: A-Z</option>
+      </select>
+    </div>
+    <p id="resultCount" class="result-count">Cargando productos...</p>
+    <div id="productGrid" class="products">
+      <div class="empty">Estamos preparando nuestro catálogo...</div>
+    </div>
+  </main>
+
+  <div id="productModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="detailName">
+    <div class="modal-panel">
+      <button id="closeProductModal" class="modal-close" type="button" aria-label="Cerrar">×</button>
+      <div class="detail-layout">
+        <div>
+          <img id="detailMainImage" class="detail-main-image" alt="Imagen del producto">
+          <div id="detailThumbnails" class="detail-thumbs"></div>
+        </div>
+        <div class="detail-info">
+          <div id="detailCategory" class="detail-category"></div>
+          <h2 id="detailName">Producto</h2>
+          <div id="detailPrice" class="detail-price"></div>
+          <p id="detailDescription" class="detail-description"></p>
+          <div class="detail-actions">
+            <button id="detailInterest" class="btn btn-primary btn-full" type="button">Me interesa</button>
+            <button id="detailShare" class="btn btn-secondary btn-full" type="button">Compartir por WhatsApp</button>
+            <a id="detailSupplier" class="btn btn-secondary btn-full" target="_blank" rel="noopener noreferrer" hidden>Ver referencia del producto</a>
+          </div>
+          <p class="detail-note">Producto publicado en el catálogo de TodoPM. La disponibilidad y condiciones se confirman al contactar.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <strong>TodoPM</strong>
+    <p>Descubre. Explora. Encuentra.</p>
+    <small>Productos en evaluación de demanda.</small>
+  </footer>
+
+  <script type="module" src="./js/catalog.js"></script>
+</body>
+</html>
