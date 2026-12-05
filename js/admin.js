@@ -286,7 +286,15 @@ function editProduct(p) {
 }
 
 $("cancelEditBtn").addEventListener("click", resetForm);
-$("refreshBtn").addEventListener("click", loadProducts);
+
+// Actualizar productos y estadísticas
+$("refreshBtn").addEventListener("click", async () => {
+  await loadProducts();
+  await loadAnalytics();
+});
+
+// Actualizar solamente estadísticas
+$("refreshAnalyticsBtn").addEventListener("click", loadAnalytics);
 
 $("productForm").addEventListener("submit", async (event) => {
   event.preventDefault();
