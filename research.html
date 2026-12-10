@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <meta name="robots" content="noindex,nofollow">
+  <title>TodoPM | Investigador de productos</title>
+  <style>
+    :root{font-family:Inter,system-ui,Arial,sans-serif;color:#17251f;background:#f4f7f4}
+    *{box-sizing:border-box}body{margin:0}header{background:#14251f;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}
+    main{max-width:1180px;margin:28px auto;padding:0 18px}.panel{background:#fff;border:1px solid #e1e9e2;border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 4px 18px #183a2510}
+    h1{margin:0 0 8px;font-size:28px}h2{font-size:19px;margin:0 0 14px}.muted{color:#64736a;font-size:14px}
+    .form{display:grid;grid-template-columns:1fr 140px auto;gap:10px;align-items:end}label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+    input{width:100%;padding:13px;border:1px solid #ccd8ce;border-radius:9px;font:inherit}
+    button{border:0;border-radius:9px;background:#17643d;color:white;font-weight:700;padding:13px 17px;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#f1f6f1;padding:14px;border-radius:10px}.stat b{font-size:24px;display:block}
+    .message{padding:12px;border-radius:9px;background:#edf5ef;margin-top:12px;white-space:pre-wrap}.error{background:#fff0ef;color:#8d2f28}
+    .tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:left;padding:12px;border-bottom:1px solid #e7ece8;font-size:14px}th{color:#64736a}
+    .score{font-weight:800;color:#17643d}.product{display:flex;gap:10px;align-items:center}.product img{width:54px;height:54px;object-fit:contain;border-radius:8px;background:#f4f5f4}
+    a{color:#17643d}.pill{display:inline-block;padding:4px 8px;background:#eef4ee;border-radius:20px;font-size:12px}
+    @media(max-width:700px){.form{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.panel{padding:17px}}
+  </style>
+</head>
+<body>
+<header><strong>TodoPM / Investigador</strong><a href="./admin.html" style="color:white">Volver al administrador</a></header>
+<main>
+  <section class="panel">
+    <h1>Investigador de productos</h1>
+    <p class="muted">Busca candidatos, importa resultados desde Scrape.ly y ordénalos por una puntuación preliminar.</p>
+    <div class="form">
+      <div><label for="query">¿Qué producto o categoría investigamos?</label><input id="query" placeholder="Ej. accesorios útiles para autos" maxlength="180"></div>
+      <div><label for="maxItems">Resultados</label><input id="maxItems" type="number" min="1" max="50" value="20"></div>
+      <button id="startBtn">Iniciar investigación</button>
+    </div>
+    <div id="message" class="message" hidden></div>
+  </section>
+  <section class="panel">
+    <h2>Resumen de candidatos</h2>
+    <div class="stats">
+      <div class="stat"><span class="muted">Candidatos guardados</span><b id="total">—</b></div>
+      <div class="stat"><span class="muted">Puntuación alta (70+)</span><b id="high">—</b></div>
+      <div class="stat"><span class="muted">Última búsqueda</span><b id="last" style="font-size:16px">—</b></div>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Productos encontrados</h2>
+    <p class="muted">La puntuación usa únicamente señales disponibles (valoración y reseñas). No representa ventas ni demanda comprobada.</p>
+    <div class="tablewrap"><table><thead><tr><th>Producto</th><th>Precio fuente</th><th>Valoración</th><th>Reseñas</th><th>Puntuación</th><th>Estado</th></tr></thead><tbody id="candidates"><tr><td colspan="6" class="muted">Cargando…</td></tr></tbody></table></div>
+  </section>
+</main>
+<script type="module" src="./js/research.js"></script>
+</body>
+</html>

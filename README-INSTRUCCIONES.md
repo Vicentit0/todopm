@@ -30,3 +30,9 @@ La Publishable key incluida en `js/supabase.js` está diseñada para frontend. N
 ## Importante
 El formulario guarda imágenes en Storage y sus URL públicas en `products.image_urls`.
 La importación automática desde AliExpress no está implementada todavía: este primer panel permite pegar y guardar el enlace del proveedor, completar los datos manualmente y subir varias fotos. La extracción automática se añadirá después mediante una API/backend compatible; no se debe depender del scraping del navegador.
+
+
+## Módulo de investigación
+El repositorio incluye ahora `research.html` y `js/research.js`. Consulta
+`README-INVESTIGADOR.md` para ejecutar la migración SQL, desplegar la Edge Function
+`research-products` y configurar los secretos de Scrape.ly.
